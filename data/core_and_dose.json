@@ -1,0 +1,153 @@
+{
+  "v02_part1_8seeds": {
+    "conditions": {
+      "best_monomorphic_bias_m2p4": {
+        "burn_per_agent": 1.497,
+        "n_mean": 114.01,
+        "n_sd": 0.71,
+        "s_mean": 71.55
+      },
+      "frozen_evolved_mean": {
+        "burn_per_agent": 1.497,
+        "n_mean": 81.16,
+        "n_sd": 0.74,
+        "s_mean": 79.75
+      },
+      "frozen_reduced": {
+        "burn_per_agent": 1.497,
+        "n_mean": 81.39,
+        "n_sd": 0.54,
+        "s_mean": 79.69
+      },
+      "mutating": {
+        "burn_per_agent": 1.496,
+        "n_mean": 215.89,
+        "n_sd": 1.08,
+        "s_mean": 46.18
+      }
+    },
+    "paired_ratios": {
+      "mutating_over_best_monomorphic": {
+        "ci95": [
+          1.88,
+          1.9
+        ],
+        "ratio": 1.89
+      },
+      "mutating_over_frozen_reduced": {
+        "ci95": [
+          2.64,
+          2.67
+        ],
+        "ratio": 2.65
+      }
+    },
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108
+    ]
+  },
+  "v02_part3_dose_8seeds": {
+    "rows": [
+      {
+        "ci95": [
+          80.3,
+          81.9
+        ],
+        "n_mean": 81.11,
+        "n_sd": 0.94,
+        "sigma_mut": 0.0
+      },
+      {
+        "ci95": [
+          196.5,
+          200.2
+        ],
+        "n_mean": 198.37,
+        "n_sd": 2.24,
+        "sigma_mut": 0.02
+      },
+      {
+        "ci95": [
+          212.8,
+          214.9
+        ],
+        "n_mean": 213.83,
+        "n_sd": 1.24,
+        "sigma_mut": 0.05
+      },
+      {
+        "ci95": [
+          215.6,
+          217.5
+        ],
+        "n_mean": 216.56,
+        "n_sd": 1.12,
+        "sigma_mut": 0.1
+      },
+      {
+        "ci95": [
+          216.6,
+          217.6
+        ],
+        "n_mean": 217.09,
+        "n_sd": 0.63,
+        "sigma_mut": 0.2
+      }
+    ],
+    "seeds": [
+      2101,
+      2102,
+      2103,
+      2104,
+      2105,
+      2106,
+      2107,
+      2108
+    ]
+  },
+  "v09_scoped_8seeds": {
+    "frozen_evolved_mean": {
+      "grazed_energy_mean": 358.1,
+      "grazed_energy_sd": 10.2,
+      "n_mean": 488.39,
+      "n_sd": 37.54,
+      "plant_biomass_mean": 29344,
+      "plant_biomass_sd": 2843
+    },
+    "mutating": {
+      "grazed_energy_mean": 380.9,
+      "grazed_energy_sd": 9.7,
+      "n_mean": 514.4,
+      "n_sd": 21.39,
+      "plant_biomass_mean": 27218,
+      "plant_biomass_sd": 1406
+    },
+    "note": "Scoped secondary observation under legacy slot-order grazing; fair grazing causes 8/8 boom-bust extinction before step 435k.",
+    "paired_diff_n": {
+      "ci95": [
+        2.5,
+        49.5
+      ],
+      "mean": 26.0,
+      "positive_seeds": 7,
+      "sd": 28.1
+    },
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/
+*.npz
+*.npy
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk

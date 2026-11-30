@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\title{Standing Phenotypic Multiplicity Raises Carrying Capacity Through Scramble-Interference Reduction in an Embodied Foraging Ecology}
+\author{Carlos Mastrangelo\thanks{Code, data, and figure-reproduction scripts: \url{https://github.com/cmastrangelo/phenotypic-multiplicity-foraging}.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Why can intraspecific behavioral diversity raise equilibrium carrying capacity even in a spatially homogeneous environment with a single identical resource type? Across replicated runs of a minimal embodied foraging ecology (V0.2; 8 seeds, 800{,}000 steps per run), a mutating population supports $2.65\times$ as many agents as a frozen clone ($N = 215.89$ vs.\ $81.39$; 95\% CI $[2.64, 2.67]$) and $1.89\times$ as many as the best single monomorphic genotype ($N = 114.01$; $[1.88, 1.90]$). Under fair mechanics that eliminate slot-order tie-breaking in food consumption and reproduction, the effect strengthens to $2.81\times$ ($[2.79, 2.84]$) over the frozen clone and $1.99\times$ ($[1.98, 1.99]$) over the best monomorphic genotype ($N = 217.25$ vs.\ $77.23$ and $109.42$). Per-capita metabolic burn is invariant across baseline conditions ($1.495\text{--}1.499$ energy/step), while standing food falls from $80.72$ to $45.77$ and contested food bites drop nearly in half ($27.5\% \to 15.7\%$) despite supporting $2.8\times$ more agents. Causal controls dissect the mechanism: (1) frozen two-morph chiral steering dimorphism is stably maintained by negative frequency-dependent selection (8/8 seeds converging from both 10\% and 90\% initial shares to identical interior equilibria, $r = 0.9960$), yet accounts for only half the total gain ($N = 146.76$); (2) holding turning-bias variance nearly constant ($\approx 20\text{--}23$), carrying capacity rises monotonically with effective surviving strategy richness $K_{\mathrm{eff}} = e^H$ from $K=2$ ($146.8$) through $K=4$ ($180.6$) to a heritable drift ceiling near $7$ coexisting genotypes ($K=64 \to 7.13 \pm 0.35$ survivors, $N = 203.80$); (3) zero-mutation developmental sampling from the evolved genome pool ($K_{\mathrm{eff}} = 119.6$) reaches $N = 218.29 \pm 1.33$, fully matching and slightly exceeding mutating populations and proving that standing phenotypic multiplicity---not ongoing mutation per se---drives the entire effect; (4) within-life per-step motor stochasticity exhibits a clear inverted-U curve peaking at $\sigma_{\mathrm{step}} = 10.0$ ($N = 207.62 \pm 0.20$) before turning over at $\sigma_{\mathrm{step}} = 25.0$ ($199.74$) and dropping to $177.99$ for blind random walks, yet smooth inter-individual diversity outperforms even the optimal noise peak by $+8.3$ to $+10.7$ agents with zero CI overlap; and (5) across five additional fair-mechanics ecological regimes varying olfactory range ($\sigma_{\mathrm{smell}} \in \{5, 20\}$), renewal delay ($\tau_{\mathrm{regrow}} \in \{15, 3\}$), and patchy food clustering, transgressive overyielding holds in $6/6$ regimes ($1.66\times\text{--}4.74\times$ over frozen clones; $1.28\times\text{--}3.01\times$ over best monomorphic). Finally, we report a scoped comparison in a more complex neural-controller plant ecology (V0.9), showing a smaller positive effect ($+26.0$ agents, 95\% CI $[2.5, 49.5]$) that depends on the draft simulator's slot-order grazing and collapses into boom--bust extinction under fair grazing. Together, these results show that transgressive overyielding of carrying capacity can emerge robustly without explicit niche axes whenever standing phenotypic multiplicity de-synchronizes competing foragers while preserving smooth individual search.
+\end{abstract}
+
+\section{Introduction}
+A foundational finding in ecology is that biodiversity can raise aggregate ecosystem productivity and biomass beyond the expectation from constituent monocultures, and sometimes beyond even the single most productive monoculture---a phenomenon termed \emph{transgressive overyielding} \cite{tilman1982,loreau2001}. Over the past two decades, experimental and theoretical work has extended this biodiversity--ecosystem functioning (BEF) framework from species richness to \emph{intraspecific} genotypic and behavioral variation \cite{reusch2005,mattila2007,hughes2008,agashe2009,crawford2010,bolnick2011,forsman2016}. In standard ecological models, however, complementarity is typically built into the environment via multiple resource types, distinct prey spectra, microhabitat heterogeneity, or temporal niches. Less understood is whether substantial transgressive overyielding of \emph{equilibrium carrying capacity} can emerge purely from embodied sensorimotor dynamics in a completely homogeneous environment containing only a single, identical, uniformly regenerating resource.
+
+Here we investigate this question using an embodied evolutionary foraging simulation with explicit energy accounting and endogenous birth--death regulation. In our primary system (V0.2), agents with a minimal four-gene linear chemotaxis controller forage on a two-dimensional torus where identical food items regenerate at uniform random locations. Because population size $N$ is regulated solely by individual energy balance---rather than imposed through a phenomenological logistic carrying capacity $K$---any shift in equilibrium population size can be decomposed directly into metabolic expenditure versus resource extraction.
+
+An earlier preliminary draft of this work framed the effect broadly as ``carrying capacity tracks total behavioral variance.'' Systematic causal dissection across replicated controls reveals a much sharper and more instructive mechanism:
+\begin{enumerate}
+  \item \textbf{Robust transgressive overyielding via scramble reduction, not metabolism or artifacts.} Mutating populations support $2.65\times$--$2.81\times$ more agents than frozen clones and $1.89\times$--$1.99\times$ more than the best single monomorphic genotype. Per-capita metabolic burn is identical across all baseline conditions ($1.495\text{--}1.499$), and removing slot-order tie-breaking in eating and reproduction \emph{strengthens} the gain while cutting multi-agent food contention from $27.5\%$ to $15.7\%$.
+  \item \textbf{Two-morph chiral dimorphism is maintained by NFDS, yet captures only half the effect.} Evolved populations maintain left- and right-turning morphs, and frozen two-morph mixtures converge from both $10\%$ and $90\%$ initial frequencies to the exact same per-seed interior equilibrium across all 8 seeds ($r = 0.9960$). Yet two discrete morphs plateau at $N \approx 147$, leaving $+70$ agents unexplained because clones within each morph still interfere with one another.
+  \item \textbf{Effective phenotypic richness ($K_{\mathrm{eff}}$), not raw trait variance, governs carrying capacity---and mutation breaks a heritable drift ceiling.} Across frozen $K$-genotype pools ($K \in \{2, 4, 8, 16, 64\}$) and a zero-mutation developmental pool, turning-bias variance remains nearly constant ($\approx 18\text{--}23$), yet carrying capacity climbs monotonically with surviving effective richness $K_{\mathrm{eff}} = e^H$ from $146.8$ to $218.29$. Without mutation, ecological drift caps stable heritable coexistence at $\approx 7$ genotypes ($K=64$ prunes to $7.13 \pm 0.35$ survivors, $N = 203.80$). Zero-mutation developmental randomization from the evolved pool ($K_{\mathrm{eff}} = 119.6$) reaches $N = 218.29$, proving that standing phenotypic multiplicity alone accounts for $100\%$ of the carrying-capacity gain while the role of mutation is to replenish fine-grained individuality against drift.
+  \item \textbf{Smooth individuality dominates within-life motor stochasticity across the full inverted-U curve.} Adding i.i.d.\ per-step turning noise to a frozen clone reduces collisions and raises $N$ to an interior peak of $207.62$ at $\sigma_{\mathrm{step}} = 10.0$ before declining at $\sigma_{\mathrm{step}} = 25.0$ ($199.74$) and blind random walks ($177.99$), where chemotaxis is destroyed. Smooth continuous diversity ($215.89\text{--}218.29$) strictly exceeds even the optimal noise peak by $+8.3\text{--}10.7$ agents because it de-synchronizes competing trajectories without corrupting individual gradient following.
+  \item \textbf{Ecological generality across sensory ranges, renewal rates, and patchy resources.} Across six fair-mechanics regimes ($\sigma_{\mathrm{smell}} \in \{5, 10, 20\}$, $\tau_{\mathrm{regrow}} \in \{3, 5, 15\}$, and 4-patch clustered food), mutating populations outperform frozen clones by $1.66\times\text{--}4.74\times$ and the best monomorphic genotype by $1.28\times\text{--}3.01\times$, confirming that scramble-interference reduction is a general geometric property of embodied foraging rather than a single-parameter artifact.
+\end{enumerate}
+
+We also report a scoped evaluation in a richer neural-controller ecology with evolving plants (V0.9), documenting both a smaller positive diversity effect under the draft simulator's mechanics and its failure to persist under fair grazing due to consumer--resource boom--bust oscillations.
+
+\section{Related Work}
+\paragraph{Intraspecific biodiversity and overyielding.}
+Biodiversity--ecosystem functioning theory partitions diversity gains into \emph{selection effects} (dominance by a high-performing type) and \emph{complementarity effects} (niche partitioning or facilitation) \cite{loreau2001}. When a diverse population outperforms even its best constituent monoculture, it exhibits transgressive overyielding. Empirical studies have documented such intraspecific benefits in clonal seagrasses \cite{reusch2005}, honeybee foraging colonies \cite{mattila2007}, flour beetles \cite{agashe2009}, and experimental plant stands \cite{crawford2010}, and synthesis reviews highlight how inter-individual trait and behavioral variation can elevate population carrying capacity and persistence \cite{hughes2008,bolnick2011,forsman2016}. However, these ecological frameworks generally assume pre-existing resource or habitat axes that distinct genotypes partition; our study isolates a minimal embodied setting with a single identical resource type on a uniform torus.
+
+\paragraph{Optimal foraging, scramble competition, and anti-coordination.}
+Classical foraging theory focuses on individual resource-intake optimization \cite{charnov1976,stephens1986}, while social foraging theory incorporates density-dependent interference and scramble competition among multiple consumers \cite{giraldeau2000}, and empirical tracking confirms strongly individualized foraging trajectories in wild predators \cite{gurarie2022}. Conceptually closest to our interference mechanism, Wolfe and Plotkin \cite{wolfe2026} recently analyzed competitive exploration on structured lattices and showed that homogeneous foragers become trapped in socially suboptimal equilibria whereas behavioral anti-coordination maximizes collective payoff. Similarly, Chapman and Byron \cite{chapman2018} emphasize that ecological carrying capacity is not a static environmental constant, but an emergent property of organism--resource interactions.
+
+\paragraph{Heterogeneous walkers, active matter, and evolutionary foraging.}
+Statistical-physics models of collective search show that heterogeneous behavioral syndromes \cite{marris2024} or diverse stochasticity in trail-following \cite{shiraishi2018} improve collective foraging efficiency, and chiral run-and-tumble analyses characterize how turning biases alter first-passage search \cite{mallikarjun2022}. However, these active-matter models typically hold population size fixed rather than coupling search dynamics to endogenous birth--death carrying capacity. Conversely, recent coupled foraging--population models \cite{calvo2024} integrate optimal foraging with logistic carrying capacity for homogeneous populations, while evolutionary foraging and non-episodic neuroevolution studies \cite{hamon2023,bhandari2026} examine strategy emergence in depletable landscapes without dissecting richness-driven transgressive overyielding against drift ceilings and motor-noise controls. Our work bridges these literatures by connecting embodied sensorimotor evolution, exact energy-budget carrying capacity, NFDS coexistence, and phenotypic multiplicity in one causally dissected system.
+
+\section{Methods}
+
+\subsection{The V0.2 Embodied Foraging World}
+Agents inhabit a continuous $L \times L$ periodic torus ($L = 100$) containing $N_{\mathrm{food}} = 100$ identical food items (Figure~\ref{fig:system}A). Whenever a food item is eaten, it becomes unavailable for a fixed regrowth delay $\tau_{\mathrm{regrow}} = 5$ steps and then respawns at a uniform random position on the torus. Each live agent $i$ at position $\mathbf{x}_i \in [0, L)^2$ and heading $\theta_i \in [-\pi, \pi)$ senses food through two bilateral olfactory sensors positioned at distance $d_s = 5.0$ and angles $\theta_i \pm 30^\circ$. Each sensor sums Gaussian smell contributions over all currently available food items:
+\begin{equation}
+  S_{\ell, i} = \sum_{j:\,\text{alive}} \exp\!\left(-\frac{\|\mathbf{p}_{\ell, i} - \mathbf{f}_j\|_{\mathbb{T}}^2}{2\sigma_{\mathrm{smell}}^2}\right), \qquad \ell \in \{L, R\},
+\end{equation}
+with $\sigma_{\mathrm{smell}} = 10.0$ and toroidal distance $\|\cdot\|_{\mathbb{T}}$.
+
+Each agent carries a real-valued genome $\mathbf{g}_i = (w_L, w_R, b, g_v, 0) \in \mathbb{R}^5$ with four active genes (the fifth coordinate is reserved at zero). At every step, angular turn and forward speed are computed deterministically (unless motor noise is explicitly added):
+\begin{equation}
+  \Delta\theta_i = \theta_{\max}\,\tanh\!\big(w_{L,i} S_{L,i} + w_{R,i} S_{R,i} + b_i + \varepsilon_{i,t}\big), \qquad
+  v_i = v_{\max}\,\frac{1}{1 + e^{-g_{v,i}}},
+\end{equation}
+where $\theta_{\max} = 0.5\text{ rad/step}$, $v_{\max} = 2.0\text{ units/step}$, and $\varepsilon_{i,t} = 0$ except in the motor-stochasticity controls where $\varepsilon_{i,t} \sim \mathcal{N}(0, \sigma_{\mathrm{step}}^2)$ i.i.d.\ per agent per step (and $\Delta\theta_i \sim \mathcal{U}[-\theta_{\max}, \theta_{\max}]$ in the blind random-walk limit $\sigma_{\mathrm{step}} \to \infty$). Position updates as $\mathbf{x}_i \leftarrow (\mathbf{x}_i + v_i(\cos\theta_i', \sin\theta_i')) \bmod L$ with $\theta_i' = \theta_i + \Delta\theta_i$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_system.pdf}
+\caption{The V0.2 embodied foraging world and scramble-interference mechanism. \textbf{A:} Each agent integrates bilateral Gaussian food odor ($S_L, S_R$) at offset $\pm 30^\circ$ through a four-gene controller with explicit movement-dependent metabolic burn. \textbf{B:} Identical clones converge along shared gradients onto the same food items ($26.8\%$ contested bites on standard V0.2), whereas phenotypically diverse populations follow diverging smooth curves across the torus ($15.6\%$ contested bites).}
+\label{fig:system}
+\end{figure}
+
+An agent consumes any available food item within $r_{\mathrm{eat}} = 2.0$, gaining $E_{\mathrm{food}} = 30.0$ energy per item, and expends per-step metabolic energy $\mathrm{burn}_i = c_{\mathrm{base}} + c_{\mathrm{move}} v_i = 0.5 + 0.5\,v_i$. Agents with energy $\le 0$ die. Live agents with energy $\ge E_{\mathrm{repro}} = 300.0$ reproduce asexually (up to $B_{\max} = 32$ births per step, subject to array capacity $N_{\max} = 512$), splitting energy evenly with their offspring ($\phi = 0.5$). Offspring spawn at the parent's location with a uniform random heading and genome $\mathbf{g}_{\mathrm{child}} = \mathbf{g}_{\mathrm{parent}} + \boldsymbol{\eta}$, where $\eta_{0..3} \sim \mathcal{N}(0, \sigma_{\mathrm{mut}}^2)$ and $\eta_4 = 0$. Runs initialize with $N_{\mathrm{init}} = 64$ agents at uniform random positions and headings with energy $E_0 = 100.0$, and execute for $T = 800{,}000$ steps, aggregating metrics over $500$-step windows. Equilibrium quantities are averaged over the final $200$ windows (steps $700{,}000\text{--}800{,}000$).
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llll}
+\toprule
+Parameter & Value & Parameter & Value \\
+\midrule
+World torus size $L$ & $100.0 \times 100.0$ & Food energy $E_{\mathrm{food}}$ & $30.0$ \\
+Food items $N_{\mathrm{food}}$ & $100$ (uniform respawn) & Metabolic burn $c_{\mathrm{base}} + c_{\mathrm{move}} v$ & $0.5 + 0.5v$ \\
+Regrowth delay $\tau_{\mathrm{regrow}}$ & $5$ steps & Reproduction threshold $E_{\mathrm{repro}}$ & $300.0$ ($\phi = 0.5$) \\
+Eat radius $r_{\mathrm{eat}}$ & $2.0$ & Max population $N_{\max}$ / $B_{\max}$ & $512$ / $32$ \\
+Smell width $\sigma_{\mathrm{smell}}$ & $10.0$ & Initial population $N_{\mathrm{init}}$ / $E_0$ & $64$ / $100.0$ \\
+Sensors ($d_s$, angle) & $5.0$, $\pm 30^\circ$ & Max turn $\theta_{\max}$ / speed $v_{\max}$ & $0.5$ rad / $2.0$ \\
+Horizon $T$ / window / tail & $800\text{k}$ / $500$ / last $200$ & Replication seeds & $1101\text{--}1108$ (dose: $2101\text{--}2108$) \\
+\bottomrule
+\end{tabular}
+}
+\caption{Parameters of the V0.2 embodied foraging ecology used across all replication and control experiments.}
+\label{tab:params}
+\end{table}
+
+\subsection{Exact Energy-Balance Identity}
+Because energy is strictly conserved during reproduction and death energy residuals are logged (audit residuals $\approx 0$ up to float32 precision), total energy inflow equals total metabolic burn plus tiny death-energy losses at stationarity. Each unavailable food item regenerates after $\tau_{\mathrm{regrow}} = 5$ steps, so when $S$ food items remain standing on average, $N_{\mathrm{food}} - S$ items are in regrowth and food is consumed at rate $(N_{\mathrm{food}} - S)/\tau_{\mathrm{regrow}}$ items/step, yielding the equilibrium identity:
+\begin{equation}
+  N \cdot \overline{\mathrm{burn}} \approx \frac{E_{\mathrm{food}}}{\tau_{\mathrm{regrow}}}\,(N_{\mathrm{food}} - S) = 6\,(100 - S).
+\label{eq:energy}
+\end{equation}
+Thus, whenever $\overline{\mathrm{burn}}$ is invariant across conditions, any increase in carrying capacity $N$ is \emph{mathematically equivalent} to a reduction in equilibrium standing food $S$---i.e., strictly higher population-level foraging coverage and lower scramble loss, ruling out metabolic changes.
+
+\subsection{Experimental Controls and Mechanistic Diagnostics}
+Every primary experiment uses $8$ paired random seeds ($1101\text{--}1108$, with independent seeds $2101\text{--}2108$ for the mutation dose sweep). All conditions initialize from the evolved reduced reference genotype $\mathbf{g}_{\mathrm{red}} = (4.870, -4.870, 0.0, 6.960, 0.0)$ unless specified otherwise:
+\begin{itemize}
+  \item \textbf{Core V0.2 replication (\texttt{part1}):} Compares \emph{mutating} ($\sigma_{\mathrm{mut}} = 0.1$) against three $\sigma_{\mathrm{mut}} = 0$ controls: \emph{frozen reduced} ($\mathbf{g}_{\mathrm{red}}$), \emph{best monomorphic bias} ($(4.870, -4.870, -2.4, 6.960, 0.0)$), and \emph{frozen at evolved mean} ($(4.583, -4.559, -0.146, 7.050, 0.0)$).
+  \item \textbf{Mutation dose sweep (\texttt{part3}):} $\sigma_{\mathrm{mut}} \in \{0.00, 0.02, 0.05, 0.10, 0.20\}$ (8 seeds each).
+  \item \textbf{Fair-mechanics audit (\texttt{fair-mechanics}):} Standard V0.2 breaks simultaneous eating ties by lowest array slot (\texttt{argmax}) and assigns parents/free slots in slot order. Our fair-mechanics runner replaces both with per-step uniform random priority tie-breaking per (agent, food) pair and randomized parent and free-slot ordering, while leaving \texttt{foraging\_v02/env.py} untouched. It also logs the \emph{contested food fraction}---the proportion of consumed food items that had $\ge 2$ live agents simultaneously within $r_{\mathrm{eat}}$---and pairwise toroidal \emph{agent dispersion} (for uniform random points on a $100 \times 100$ torus, $\mathbb{E}[\|\Delta\|_{\mathbb{T}}] \approx 38.26$).
+  \item \textbf{Two-morph and NFDS invasion controls (\texttt{part4}, \texttt{noise-and-nfds}):} From each seed's 800k mutating snapshot, we extract the mean negative-bias ($b < 0$) and positive-bias ($b > 0$) morph genomes. With $\sigma_{\mathrm{mut}} = 0$, we run each morph alone, a $50/50$ alternating mixture (\texttt{two\_morph\_\allowbreak frozen}), asymmetric invasion starts at $10\%$ and $90\%$ positive-morph share (evenly interleaved across slots to eliminate slot bias), and non-heritable \emph{developmental dimorphism} (\texttt{frozen\_dev\_\allowbreak dimorphism}), where every newborn flips a fair coin at birth to draw either morph independently of its parent.
+  \item \textbf{$K$-genotype richness, developmental full-pool, and motor-noise controls (\texttt{richness-\allowbreak and-\allowbreak noise-\allowbreak ceiling}, \texttt{noise-\allowbreak tail-\allowbreak and-\allowbreak diag}):} To separate trait variance from strategy richness, we sort each seed's live 800k mutating genomes by turning bias $b$, form a 256-genome empirical pool, and sample $K \in \{4, 8, 16, 64\}$ equal-quantile genotypes initialized cyclically across slots with $\sigma_{\mathrm{mut}} = 0$. At step 800k we count surviving distinct genotypes $K_{\mathrm{surv}}$ (rounded to $10^{-5}$) and effective Shannon richness $K_{\mathrm{eff}} = \exp(-\sum_m p_m \ln p_m)$. In \texttt{frozen\_dev\_pool} ($\sigma_{\mathrm{mut}} = 0$), every newborn draws uniformly at random from the 256-genome pool at birth, maintaining standing continuous individuality with zero mutation and zero drift. To trace the full inverted-U motor-noise response on identical standard-V0.2 mechanics, \texttt{frozen\_step\_noise} runs the frozen clone $\mathbf{g}_{\mathrm{red}}$ across $\sigma_{\mathrm{step}} \in \{0.5, 1.5, 2.5, 5.0, 10.0, 25.0\}$ alongside a \texttt{blind\_random\_\allowbreak walk} ($\Delta\theta_i \sim \mathcal{U}[-\theta_{\max}, \theta_{\max}]$, $\sigma_{\mathrm{step}} \to \infty$) and instrumented standard-V0.2 baselines (\texttt{std\_frozen\_\allowbreak reduced\_diag}, \texttt{std\_mutating\_\allowbreak diag}) logging exact contention and dispersion.
+  \item \textbf{Ecological generality sweep (\texttt{generality}):} Using fair V0.2 mechanics across $4$ paired seeds ($1101\text{--}1104$, $800\text{k}$ steps), we compare frozen reduced clones, best monomorphic ($b = -2.4$), and mutating ($\sigma_{\mathrm{mut}} = 0.1$) across five additional ecological regimes: short olfactory range ($\sigma_{\mathrm{smell}} = 5$), long olfactory range ($\sigma_{\mathrm{smell}} = 20$), scarce slow-regrowing food ($\tau_{\mathrm{regrow}} = 15$), abundant fast-regrowing food ($\tau_{\mathrm{regrow}} = 3$, with $N_{\max} = 768$ to prevent array-capacity clipping), and spatially patchy food (items respawned from a uniform mixture of four Gaussian patches of width $\sigma_{\mathrm{patch}} = 10.0$ centered at $(25,25), (25,75), (75,25), (75,75)$ on the $100 \times 100$ torus).
+\end{itemize}
+
+\subsection{Secondary Scoped System: V0.9 Neural-Controller Ecology}
+To probe generality beyond a four-gene linear controller, we also evaluated V0.9, a larger ecology ($N_{\max}=2048$, up to $8192$ evolving plants, 66-gene neural agent controllers, sexual reproduction, $T=800{,}000$ steps, seeds $1101\text{--}1108$), comparing mutating agents ($\sigma_{\mathrm{mut}}=0.1$) against frozen-at-evolved-mean agents (both with evolving plants). Because later simulator updates replaced slot-order winner-take-all grazing with proportional fair grazing (\texttt{commit 31dccf0}), we evaluated V0.9 on both the original draft commit (\texttt{9d16374}) and the fair-grazing commit (\texttt{31dccf0}).
+
+\subsection{Statistical Reporting}
+Across all 8-seed conditions we report sample means, SDs, and two-sided 95\% $t$-intervals ($t_{7, 0.975} = 2.365$; $t_{3, 0.975} = 3.182$ for the 4-seed generality sweep). Paired condition ratios use 20{,}000-resample percentile bootstrap 95\% CIs. All simulation scripts, summary datasets, unit tests, and CPU figure-reproduction scripts are released in the public companion repository (see Code and Data Availability).
+
+\section{Results}
+
+\subsection{Transgressive Overyielding and Metabolic Invariance in V0.2}
+Across 8 paired seeds, mutating V0.2 populations support $N = 215.89 \pm 1.08$ agents, compared to $81.39 \pm 0.54$ for the frozen reduced clone, $81.16 \pm 0.74$ for agents frozen at the evolved population mean, and $114.01 \pm 0.71$ for the best single monomorphic turning bias (Table~\ref{tab:v02_core}). The paired carrying-capacity ratios are $2.65\times$ (95\% CI $[2.64, 2.67]$) over the frozen clone and $1.89\times$ ($[1.88, 1.90]$) over the best monomorphic genotype---strong transgressive overyielding. Standing food moves inversely ($S = 46.18$ vs.\ $79.69$ and $71.55$), while implied per-agent metabolic burn is identical to three decimal places ($1.496\text{--}1.497$), confirming via Eq.~\eqref{eq:energy} that the entire gain stems from foraging efficiency rather than metabolism.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Condition (Original V0.2, 8 seeds) & Carrying capacity $N$ & Standing food $S$ & Burn / agent & Ratio vs.\ frozen \\
+\midrule
+Mutating ($\sigma_{\mathrm{mut}} = 0.1$) & $215.89 \pm 1.08$ & $46.18$ & $1.496$ & $2.65\times\ [2.64, 2.67]$ \\
+Best monomorphic bias ($b = -2.4$) & $114.01 \pm 0.71$ & $71.55$ & $1.497$ & $1.40\times$ \\
+Frozen reduced genome ($b = 0$) & $81.39 \pm 0.54$ & $79.69$ & $1.497$ & $1.00\times$ \\
+Frozen at evolved mean & $81.16 \pm 0.74$ & $79.75$ & $1.497$ & $1.00\times$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Core V0.2 replication (\texttt{part1}, seeds $1101\text{--}1108$, commit \texttt{8da1d9a}). Mutating populations exceed the best monomorphic genotype by $1.89\times$ ($[1.88, 1.90]$) with identical per-agent metabolic burn.}
+\label{tab:v02_core}
+\end{table}
+
+In the mutation dose sweep (seeds $2101\text{--}2108$, Figure~\ref{fig:dose_bias}A), carrying capacity rises steeply and saturates rapidly: $N = 81.11 \pm 0.94$ ($\sigma_{\mathrm{mut}} = 0.00$), $198.37 \pm 2.24$ ($0.02$), $213.83 \pm 1.24$ ($0.05$), $216.56 \pm 1.12$ ($0.10$), and $217.09 \pm 0.63$ ($0.20$). Just $\sigma_{\mathrm{mut}} = 0.02$ captures $86\%$ of the full gain. Crucially, behavioral variance decomposition reveals that speed sits pinned near $v_{\max} = 2.0$ across all conditions, whereas turning bias $b$ splits into a balanced left/right bimodal distribution in every mutating seed (Figure~\ref{fig:dose_bias}B; $50\%$ $[44, 56]$ with $b > 0$ at $\sigma_{\mathrm{mut}} = 0.1$). Yet from $\sigma_{\mathrm{mut}} = 0.02$ to $0.20$, turning-bias variance increases $30\times$ ($1.4 \to 42.2$) while $N$ rises only $9\%$ ($198.4 \to 217.1$), already ruling out a naive linear relationship with raw trait variance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.47\linewidth]{fig_dose.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{fig_bias.pdf}
+\caption{V0.2 dose response and evolved turning-bias distribution. \textbf{Left:} Carrying capacity $N$ saturates quickly with mutation rate $\sigma_{\mathrm{mut}}$ (8 seeds, 95\% CIs); $\sigma_{\mathrm{mut}} = 0.02$ already captures $86\%$ of the full gain. \textbf{Right:} Turning-bias gene distribution at step 800k pooled across 8 mutating seeds, showing bimodal left/right steering morphs compared with the single-point monomorphic controls.}
+\label{fig:dose_bias}
+\end{figure}
+
+\subsection{Fair Mechanics Strengthens the Effect and Reveals Scramble-Interference Reduction}
+Because slot-order tie-breaking later proved critical in V0.9, we audited V0.2 under fair mechanics (randomized food tie-breaking and randomized parent/free-slot birth placement, Table~\ref{tab:fair} and Figure~\ref{fig:scramble}B). Far from disappearing, the carrying-capacity advantage \emph{strengthened}: mutating populations reached $N = 217.25 \pm 0.82$ versus $77.23 \pm 0.80$ for frozen clones ($2.81\times$, 95\% CI $[2.79, 2.84]$) and $109.42 \pm 0.56$ for the best monomorphic bias ($1.99\times$, $[1.98, 1.99]$).
+
+The spatial diagnostics explain why. Frozen clones clump tightly onto identical smell gradients (dispersion $33.69$, well below the uniform torus expectation of $38.26$), resulting in $27.5\%$ of all eaten food items being simultaneously contested by multiple agents---despite a tiny population of only $77$ agents. In contrast, mutating populations support $2.8\times$ more agents while cutting contested bites nearly in half to $15.7\%$ and restoring near-uniform spatial coverage (dispersion $38.02$).
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Condition (Fair V0.2, 8 seeds) & $N$ (95\% CI) & $S$ & Dispersion & Contested bites & Burn / agent \\
+\midrule
+Frozen reduced ($\sigma_{\mathrm{mut}} = 0$) & $77.23\ [76.6, 77.9]$ & $80.72$ & $33.69$ & $27.5\%$ & $1.499$ \\
+Best monomorphic ($b = -2.4$) & $109.42\ [108.9, 109.9]$ & $72.68$ & $37.31$ & $23.4\%$ & $1.499$ \\
+Two-morph frozen ($\sigma_{\mathrm{mut}} = 0$) & $144.79\ [140.4, 149.2]$ & $63.91$ & $37.08$ & $22.8\%$ & $1.496$ \\
+Mutating ($\sigma_{\mathrm{mut}} = 0.1$) & $217.25\ [216.6, 217.9]$ & $45.77$ & $38.02$ & $15.7\%$ & $1.498$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Fair-mechanics V0.2 audit (\texttt{commit 07ab10b}, random food tie-breaking and random birth slots). Paired ratios: mutating/frozen $= 2.81\times\ [2.79, 2.84]$, mutating/best monomorphic $= 1.99\times\ [1.98, 1.99]$.}
+\label{tab:fair}
+\end{table}
+
+\subsection{Chiral Dimorphism Is Maintained by NFDS, Yet Explains Only Half the Gain}
+To test whether the observed left/right turning-bias dimorphism by itself causes the full $N \approx 216$ carrying capacity, we extracted each seed's evolved negative and positive morphs and ran them frozen ($\sigma_{\mathrm{mut}} = 0$, Table~\ref{tab:nfds}). Individually, the single evolved morphs supported $N = 104.12 \pm 8.83$ (negative) and $112.21 \pm 10.27$ (positive), matching the best monomorphic control. Together in a $50/50$ mixture (\texttt{two\_morph\_\allowbreak frozen}), they stably coexisted across all 8 seeds and raised carrying capacity to $N = 146.76 \pm 5.02$ ($144.79$ under fair mechanics)---a genuine $+31\text{--}35\%$ transgressive overyielding gain over single morphs, yet still $\approx 70$ agents short of the mutating population.
+
+Invasion-from-rarity controls prove why the two morphs coexist (Figure~\ref{fig:nfds}). Whether initialized at $10\%$ or $90\%$ positive-morph share, every single seed converged to the \emph{exact same} seed-specific interior equilibrium as the $50/50$ start (correlation between 10\% and 90\% tail shares $r = 0.9960$, maximum absolute difference $0.014$; $N = 147.07$ and $147.28$). Non-heritable developmental dimorphism (\texttt{frozen\_dev\_\allowbreak dimorphism}, 50/50 coin flip at birth) achieved virtually identical carrying capacity ($N = 150.02 \pm 4.97$, $22.2\%$ contested bites). Crucially, contested food bites in all two-morph conditions remained high ($22.2\%\text{--}22.8\%$, barely below the $23.4\%$ of a single biased morph): with only two genotypes, the $\approx 73$ clones within each morph still follow identical deterministic trajectories and interfere with one another.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Condition ($\sigma_{\mathrm{mut}} = 0$, 8 seeds) & $N$ (95\% CI) & $S$ & Contested bites & Pos-morph share (tail) \\
+\midrule
+Single evolved morph (neg / pos) & $104.12$ / $112.21$ & $74.05$ / $72.05$ & --- & $0.00$ / $1.00$ \\
+Two-morph frozen, 50\% start (\texttt{part4}) & $146.76\ [142.6, 151.0]$ & $63.42$ & --- & $0.43\text{--}0.69$ (8/8) \\
+NFDS invasion, 10\% pos start & $147.07\ [142.9, 151.3]$ & $63.35$ & $22.6\%$ & $0.44\text{--}0.69$ (8/8) \\
+NFDS invasion, 90\% pos start & $147.28\ [143.0, 151.6]$ & $63.30$ & $22.6\%$ & $0.43\text{--}0.69$ (8/8) \\
+Developmental dimorphism (50/50 at birth) & $150.02\ [145.9, 154.2]$ & $62.61$ & $22.2\%$ & $0.48\text{--}0.58$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Frozen two-morph and NFDS invasion-from-rarity controls (\texttt{commits 970f546, 07ab10b}). Symmetric convergence from 10\% and 90\% establishes NFDS across all 8 seeds, while $N$ plateaus near $147\text{--}150$.}
+\label{tab:nfds}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_nfds.pdf}
+\caption{Negative frequency-dependent selection (NFDS) in frozen two-morph populations ($\sigma_{\mathrm{mut}} = 0$). \textbf{A:} All 8 seeds converge from both 10\% (blue triangles) and 90\% (orange triangles) initial positive-morph shares to the same interior equilibrium as the 50\% start (gray circles). \textbf{B:} Path-independent equilibrium agreement across seeds ($r = 0.9960$, $\max|\Delta| = 0.014$).}
+\label{fig:nfds}
+\end{figure}
+
+\subsection{Effective Phenotypic Richness, Not Raw Variance, Explains the Full Gain}
+Why does a mutating population ($N = 216\text{--}217$) outperform a two-morph population ($N = 147$) by $+70$ agents? Our $K$-genotype richness sweep and zero-mutation developmental pool resolve this completely (Table~\ref{tab:richness} and Figure~\ref{fig:richness}).
+
+First, holding turning-bias variance essentially flat at $\approx 20\text{--}23$, carrying capacity increases monotonically with the number of surviving distinct genotypes: from $K = 2$ ($146.76$) to $K = 4$ ($180.61$, $3.63$ surviving genotypes), $K = 8$ ($199.69$, $6.00$ survivors), $K = 16$ ($201.56$, $6.63$ survivors), and $K = 64$ ($203.80$, $7.13$ survivors), while contested bites fall steadily from $22.6\%$ to $17.9\%$. Second, notice the \emph{heritable coexistence drift ceiling}: even when seeded with $64$ distinct evolved genotypes, without mutation ecological drift and competitive exclusion prune the population to $7.13 \pm 0.35$ surviving genotypes ($K_{\mathrm{eff}} = 6.75 \pm 0.39$) by step 800k, capping carrying capacity at $N = 203.80$.
+
+Third, removing drift without adding mutation---by drawing each newborn's genotype from the seed's 256-genome empirical evolved pool at birth (\texttt{frozen\_dev\_pool}, $\sigma_{\mathrm{mut}} = 0$)---maintains $135.4 \pm 6.5$ distinct live genotypes ($K_{\mathrm{eff}} = 119.6$) and achieves $N = 218.29 \pm 1.33$, $S = 45.63$, dispersion $38.03$, and $15.63\%$ contested bites. That matches and slightly exceeds the mutating population ($215.89\text{--}217.25$) to three significant figures. Ongoing mutation is therefore not directly improving adaptation or metabolism; its functional role is to continuously replenish fine-grained phenotypic multiplicity faster than drift erodes it past the $\approx 7$-genotype heritable ceiling.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Condition (Standard V0.2, 8 seeds) & $K_{\mathrm{surv}}$ ($e^H$) & $N$ (95\% CI) & $S$ & Disp. & Contested & $\mathrm{Var}(b)$ \\
+\midrule
+Frozen clone ($\sigma_{\mathrm{step}} = 0.0$) & $1.0\ (1.0)$ & $81.39\ [80.9, 81.8]$ & $79.69$ & $33.94$ & $26.8\%$ & $0.0$ \\
+Heritable $K = 4$ ($\sigma_{\mathrm{mut}} = 0$) & $3.63\ (3.37)$ & $180.61\ [170.7, 190.6]$ & $55.01$ & $37.54$ & $19.8\%$ & $21.5$ \\
+Heritable $K = 8$ ($\sigma_{\mathrm{mut}} = 0$) & $6.00\ (5.59)$ & $199.69\ [197.5, 201.9]$ & $50.27$ & $37.86$ & $18.1\%$ & $21.9$ \\
+Heritable $K = 16$ ($\sigma_{\mathrm{mut}} = 0$) & $6.63\ (6.16)$ & $201.56\ [199.1, 204.0]$ & $49.78$ & $37.89$ & $18.0\%$ & $20.3$ \\
+Heritable $K = 64$ ($\sigma_{\mathrm{mut}} = 0$) & $7.13\ (6.75)$ & $203.80\ [202.9, 204.7]$ & $49.22$ & $37.90$ & $17.9\%$ & $22.6$ \\
+Mutating ($\sigma_{\mathrm{mut}} = 0.1$) & $218.8\ (218.8)$ & $215.89\ [215.0, 216.8]$ & $46.18$ & $38.01$ & $15.9\%$ & $19.8$ \\
+\textbf{Dev.\ full pool ($\sigma_{\mathrm{mut}} = 0$)} & $\mathbf{135.4\ (119.6)}$ & $\mathbf{218.29\ [217.2, 219.4]}$ & $\mathbf{45.63}$ & $\mathbf{38.03}$ & $\mathbf{15.6\%}$ & $20.4$ \\
+\midrule
+Step noise $\sigma_{\mathrm{step}} = 0.5$ & $1.0\ (1.0)$ & $118.27\ [117.7, 118.8]$ & $70.47$ & $35.50$ & $20.1\%$ & $0.0$ \\
+Step noise $\sigma_{\mathrm{step}} = 1.5$ & $1.0\ (1.0)$ & $159.36\ [159.1, 159.6]$ & $60.21$ & $36.78$ & $16.8\%$ & $0.0$ \\
+Step noise $\sigma_{\mathrm{step}} = 2.5$ & $1.0\ (1.0)$ & $179.22\ [179.0, 179.4]$ & $55.25$ & $37.28$ & $15.3\%$ & $0.0$ \\
+Step noise $\sigma_{\mathrm{step}} = 5.0$ & $1.0\ (1.0)$ & $200.75\ [200.5, 201.0]$ & $49.87$ & $37.83$ & $13.0\%$ & $0.0$ \\
+Step noise $\sigma_{\mathrm{step}} = 10.0$ (peak) & $1.0\ (1.0)$ & $207.62\ [207.5, 207.8]$ & $48.15$ & $38.13$ & $11.0\%$ & $0.0$ \\
+Step noise $\sigma_{\mathrm{step}} = 25.0$ (turnover) & $1.0\ (1.0)$ & $199.74\ [199.5, 200.0]$ & $50.12$ & $38.25$ & $9.3\%$ & $0.0$ \\
+Blind random walk ($\sigma_{\mathrm{step}} \to \infty$) & $1.0\ (1.0)$ & $177.99\ [177.8, 178.2]$ & $55.55$ & $38.26$ & $7.6\%$ & $0.0$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Genotype richness curve, zero-mutation developmental pool, and complete 8-point inverted-U per-step motor-noise sweep on identical standard V0.2 mechanics (seeds $1101\text{--}1108$, 800k steps). Burn/agent is $1.495\text{--}1.499$ in every row.}
+\label{tab:richness}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_richness.pdf}
+\caption{Phenotypic richness---not raw trait variance---governs carrying capacity. \textbf{A:} Carrying capacity $N$ rises smoothly with effective surviving richness $K_{\mathrm{eff}} = e^H$ under $\sigma_{\mathrm{mut}} = 0$, plateauing at a heritable drift ceiling of $\approx 7$ surviving genotypes ($N = 203.8$). Eliminating drift via developmental pool sampling ($K_{\mathrm{eff}} = 119.6$, teal diamond) fully recovers the mutating carrying capacity ($N = 218.3$ vs.\ orange dashed line at $217.2$). \textbf{B:} Turning-bias variance remains flat ($\approx 18\text{--}23$) while $N$ rises by $+71.5$ agents from $K=2$ to the developmental pool.}
+\label{fig:richness}
+\end{figure}
+
+\subsection{Smooth Individuality Dominates Within-Life Motor Stochasticity Across the Full Inverted-U Curve}
+Because V0.2 controllers are deterministic, a natural alternative hypothesis is that \emph{any} stochastic symmetry breaking eliminates clumping equally well. Table~\ref{tab:richness} and Figure~\ref{fig:scramble}A test this across the entire per-step motor-noise spectrum $\sigma_{\mathrm{step}} \in \{0, 0.5, 1.5, 2.5, 5.0, 10.0, 25.0, \infty\}$ on identical standard-V0.2 mechanics. Increasing noise monotonically spreads the population to the exact uniform-torus dispersion limit ($33.94 \to 38.26$) and cuts contested food bites by more than $3.5\times$ ($26.8\% \to 7.6\%$). Carrying capacity, however, traces a clear \emph{inverted-U curve}: rising from $81.39$ ($\sigma_{\mathrm{step}} = 0$) to an interior peak of $207.62 \pm 0.20$ at $\sigma_{\mathrm{step}} = 10.0$, before turning over at $\sigma_{\mathrm{step}} = 25.0$ ($199.74 \pm 0.25$) and falling to $177.99 \pm 0.28$ for blind random walks ($\sigma_{\mathrm{step}} \to \infty$).
+
+Across the entire scramble-contention spectrum, the noisy-monoculture curve lies strictly \emph{below} the smooth-individuality frontier (Figure~\ref{fig:scramble}A). At matched contention ($\approx 15.5\%$), smooth continuous diversity supports $215.9\text{--}218.3$ agents ($S = 45.6\text{--}46.2$) whereas noisy clones support only $179.2$ ($S = 55.2$). Even at the interior optimum $\sigma_{\mathrm{step}} = 10.0$, noisy clones still trail standard mutating populations by $-8.3$ agents ($207.62$ vs.\ $215.89$) and zero-mutation developmental pools by $-10.7$ agents ($207.62$ vs.\ $218.29$) with zero CI overlap. Beyond $\sigma_{\mathrm{step}} = 10$, further collision reduction ($11.0\% \to 7.6\%$) costs $-29.6$ agents because jitter destroys local olfactory gradient following. Persistent inter-individual policy diversity escapes this trade-off: it de-synchronizes competing trajectories while keeping every individual's chemotaxis smooth and responsive to food.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_noise_vs_scramble.pdf}
+\caption{Scramble-interference mechanism and fair-mechanics verification. \textbf{A:} Carrying capacity $N$ versus contested food fraction on identical standard-V0.2 mechanics (lower scramble to the right). Per-step motor noise traces an inverted-U peaking at $\sigma_{\mathrm{step}}=10$ ($207.6$) and falling to $178.0$ for blind random walks; smooth inter-individual diversity (blue solid curve) lies strictly above the entire noise curve. \textbf{B:} Replacing lowest-slot food ties and birth-slot ordering with fair randomized mechanics leaves every V0.2 condition intact and strengthens the mutating/clone ratio to $2.81\times$.}
+\label{fig:scramble}
+\end{figure}
+
+\subsection{Ecological Generality Across Sensory Ranges, Renewal Rates, and Patchy Resources}
+To verify that scramble-interference reduction is not specific to one parameter point, we evaluated five additional fair-mechanics ecological regimes spanning sensory range ($\sigma_{\mathrm{smell}} \in \{5, 20\}$), renewal delay ($\tau_{\mathrm{regrow}} \in \{15, 3\}$), and spatially clustered food (four Gaussian patches of width $\sigma_{\mathrm{patch}} = 10.0$), comparing frozen clones, best monomorphic ($b = -2.4$), and mutating ($\sigma_{\mathrm{mut}} = 0.1$) across $4$ paired seeds each (Table~\ref{tab:generality} and Figure~\ref{fig:generality}).
+
+Transgressive overyielding holds in $6/6$ regimes with zero CI overlap against unity: mutating populations exceed frozen clones by $1.66\times\text{--}4.74\times$ and the best monomorphic genotype by $1.28\times\text{--}3.01\times$. Moreover, the boundary shifts follow our mechanistic prediction. Shortening olfactory range ($\sigma_{\mathrm{smell}} = 5$) weakens long-range gradient synchronization across clones, raising frozen-clone dispersion from $33.69$ to $36.60$ and baseline $N$ from $77.2$ to $164.0$, which compresses the mutating/clone ratio from $2.81\times$ to $1.66\times$ ($1.28\times$ vs.\ best monomorphic) while still reducing contention from $36.7\%$ to $28.5\%$. Conversely, patchy food increases local crowding and amplifies overyielding to $3.25\times$ vs.\ clone ($2.26\times$ vs.\ best monomorphic), and long smell range ($\sigma_{\mathrm{smell}} = 20$) yields $2.94\times$ over the fixed $b=-2.4$ genotype (which over-turns in broad odor fields).
+
+In five of six regimes (baseline, $\sigma_{\mathrm{smell}} = 5, 20$, scarce $\tau_{\mathrm{regrow}} = 15$, and patchy), per-agent metabolic burn remains locked at $1.496\text{--}1.499$, proving that pure foraging coverage accounts for $100\%$ of the carrying-capacity gain. In the abundant fast-renewal regime ($\tau_{\mathrm{regrow}} = 3$, $N_{\max} = 768$), carrying capacity surges $4.74\times$ over frozen clones ($507.9 \pm 73.1$ vs.\ $107.1$) and $3.01\times$ over best monomorphic ($168.6$), revealing a secondary evolutionary synergy: standing food drops sharply from $83.95$ to $41.31$ (a $3.72\times$ pure foraging-coverage increase in $N_{\mathrm{food}} - S$), \emph{and} high resource density allows mutating populations to evolve lower cruising speed, cutting per-agent burn from $1.499$ to $1.177$ (an additional $1.27\times$ metabolic economy, with $3.72 \times 1.27 \approx 4.74$).
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Fair-V0.2 regime & Clone $N$ & Best mono $N$ & Mutating $N$ & Mut / Clone (95\% CI) & Mut / Best (95\% CI) & Mut burn \\
+\midrule
+Short smell ($\sigma_{\mathrm{smell}}=5$) & $163.96$ & $212.58$ & $272.36$ & $1.66\times\ [1.66, 1.66]$ & $1.28\times\ [1.28, 1.28]$ & $1.499$ \\
+Baseline ($\sigma_{\mathrm{smell}}=10, \tau=5$, 8 seeds) & $77.23$ & $109.42$ & $217.25$ & $2.81\times\ [2.79, 2.84]$ & $1.99\times\ [1.98, 1.99]$ & $1.498$ \\
+Long smell ($\sigma_{\mathrm{smell}}=20$) & $77.88$ & $57.39$ & $168.54$ & $2.16\times\ [2.13, 2.20]$ & $2.94\times\ [2.91, 2.97]$ & $1.496$ \\
+Scarce ($\tau_{\mathrm{regrow}}=15$) & $38.81$ & $43.63$ & $76.19$ & $1.96\times\ [1.95, 1.97]$ & $1.75\times\ [1.74, 1.75]$ & $1.498$ \\
+Patchy food (4 Gaussian patches) & $75.34$ & $108.23$ & $245.07$ & $3.25\times\ [3.23, 3.28]$ & $2.26\times\ [2.25, 2.28]$ & $1.498$ \\
+Abundant* ($\tau_{\mathrm{regrow}}=3, N_{\max}=768$) & $107.14$ & $168.56$ & $507.91$ & $4.74\times\ [4.16, 5.33]$ & $3.01\times\ [2.64, 3.39]$ & $1.177^*$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Ecological generality sweep under fair V0.2 mechanics (4 paired seeds $1101\text{--}1104$ per new regime; 8 seeds for baseline; 800k steps). Transgressive overyielding holds in $6/6$ regimes. $^*$In abundant fast-renewal ($\tau=3$), mutating populations combine a $3.72\times$ foraging-coverage gain ($S: 83.95 \to 41.31$) with evolved speed reduction (burn $1.499 \to 1.177$, a $1.27\times$ metabolic economy).}
+\label{tab:generality}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_generality.pdf}
+\caption{Ecological generality under fair V0.2 mechanics across six regimes. \textbf{A:} Equilibrium carrying capacity $N$ for frozen clones, best monomorphic ($b=-2.4$), and mutating populations. \textbf{B:} Paired carrying-capacity ratios with 95\% bootstrap CIs. Transgressive overyielding ($>1\times$) holds across every sensory range, regrowth rate, and patchy resource layout. $^*$In the fast-renewal ($\tau=3$) regime, pure foraging coverage ($3.72\times$) combines with evolved speed reduction ($1.27\times$).}
+\label{fig:generality}
+\end{figure}
+
+\subsection{Scoped Robustness and Mechanics Boundary in the Neural-Controller Ecology (V0.9)}
+In the richer neural-controller plant ecology (V0.9, Table~\ref{tab:v09}), mutating agents on the draft simulator code (\texttt{commit 9d16374}, seeds $1101\text{--}1108$) reproduce the positive sign with a smaller relative gain: $N = 514.40 \pm 21.39$ versus $488.39 \pm 37.54$ for frozen-at-evolved-mean agents (paired difference $+26.0$, SD $28.1$, 95\% CI $[2.5, 49.5]$, $t_7 = 2.62$, $p \approx 0.03$, $7/8$ seeds positive). Standing plant biomass is lower under mutation ($27{,}218 \pm 1{,}406$ vs.\ $29{,}344 \pm 2{,}843$; paired $-2{,}126$, CI $[-4{,}751, +499]$, $6/8$ lower, not significant), while grazed energy per step is higher ($380.9 \pm 9.7$ vs.\ $358.1 \pm 10.2$). Speed-variance decomposition shows that mutation adds primarily between-individual variance ($0.0376$, $89\%$ between vs.\ $11\%$ within), whereas frozen neural agents exhibit very small within-individual speed variance ($0.00012$, $87\%$ within).
+
+However, a commit-bisection audit across $63$ commits showed that V0.9's persistence depends critically on its draft grazing rule, in which the lowest array slot takes each full bite (\texttt{9d16374}). Under proportional fair grazing (\texttt{commit 31dccf0}), all $8/8$ mutating V0.9 runs fall into growing consumer--resource oscillations (plant biomass swinging between $\sim 5\text{k}$ and $\sim 30\text{k}$) and go extinct between steps $259\text{k}$ and $433\text{k}$, precluding a frozen comparison. We therefore report V0.9 strictly as a scoped secondary observation pinned to \texttt{9d16374}, whereas our primary causal claims rest on V0.2, where fair mechanics strengthens the effect.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccc}
+\toprule
+V0.9 condition (\texttt{commit 9d16374}, 8 seeds) & Carrying capacity $N$ & Plant biomass & Grazed energy / step \\
+\midrule
+Mutating agents + mutating plants & $514.40 \pm 21.39$ & $27{,}218 \pm 1{,}406$ & $380.9 \pm 9.7$ \\
+Frozen-at-evolved-mean + mutating plants & $488.39 \pm 37.54$ & $29{,}344 \pm 2{,}843$ & $358.1 \pm 10.2$ \\
+\midrule
+Paired difference (mutating $-$ frozen) & $+26.0\ [2.5, 49.5]$ & $-2{,}126\ [-4{,}751, +499]$ & $+22.8$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Scoped neural-controller world comparison pinned to draft commit \texttt{9d16374}. Under fair grazing (\texttt{31dccf0}), all 8/8 runs undergo boom--bust extinction before step 435k.}
+\label{tab:v09}
+\end{table}
+
+\section{Discussion and Limitations}
+\paragraph{Transgressive overyielding without explicit niche axes.}
+Standard BEF complementarity models achieve overyielding by giving different types access to different resource types or habitat patches \cite{tilman1982,loreau2001}. Our V0.2 ecology contains a single identical food type regenerating uniformly on a featureless torus, yet still exhibits nearly $2\times$ transgressive overyielding over the best single genotype ($2.81\times$ over a clone) under fair mechanics. The ``niche'' being partitioned is \emph{kinematic and spatial}: identical deterministic foragers experience severe scramble interference because nearby agents follow identical sensory gradients onto the same food items ($27.5\%$ contested bites). Distinct steering policies cause nearby agents to curve along diverging trajectories, turning crowded local chases into distributed spatial coverage ($15.7\%$ contested bites, dispersion $38.02$) and drawing standing food down from $80.7$ to $45.8$ at constant metabolic cost.
+
+\paragraph{Phenotypic multiplicity ($K_{\mathrm{eff}}$) vs.\ raw trait variance.}
+Our controls overturn the simpler hypothesis that carrying capacity tracks raw behavioral variance. Holding turning-bias variance nearly constant at $\approx 20\text{--}22$, $N$ climbs by $+71.5$ agents as effective strategy richness $K_{\mathrm{eff}}$ increases from $2$ ($146.8$) through $6.75$ ($203.8$) to $119.6$ ($218.3$). This aligns with our saturation curve ($\sigma_{\mathrm{mut}} = 0.02 \to 0.20$ increases bias variance $30\times$ for only $+9\%$ $N$) and with complementary negative evidence in a later project environment (\texttt{V0.10}), where artificially inflating trait variance via anti-common-type selection on non-complementary investment traits \emph{reduced} carrying capacity. What raises carrying capacity is not variance per se, but the multiplicity of distinct, viable, smooth foraging trajectories.
+
+\paragraph{The ecological function of mutation: breaking the heritable drift ceiling.}
+Why did mutating populations beat even $64$-genotype frozen heritable populations ($217.25$ vs.\ $203.80$)? Because without mutation, finite-population drift and local exclusion prune $64$ initial genotypes down to $\approx 7$ coexisting lineages over $800\text{k}$ steps ($7.13 \pm 0.35$). Yet the zero-mutation developmental pool (\texttt{frozen\_dev\_pool}) reached $218.29$, proving that ongoing mutation is unnecessary once standing multiplicity is preserved. In evolutionary populations without developmental randomization, small mutation rates ($\sigma_{\mathrm{mut}} \ge 0.02$) act as a diversity pump that maintains fine-grained individuality above the $\approx 7$-genotype drift ceiling.
+
+\paragraph{Limitations and future work.}
+Three limitations bound these conclusions. First, although our six-regime generality sweep shows that scramble-interference reduction persists across sensory ranges, renewal rates, and patchy resources---with shorter sensory range compressing baseline clumping as predicted and fast renewal ($\tau=3$) unlocking secondary metabolic speed reduction---V0.2 itself uses a minimal four-gene linear chemotaxis controller without memory, social signaling, or learning. Second, the V0.9 neural-controller comparison survives only under draft winner-take-all grazing (\texttt{9d16374}), leaving open how strongly phenotypic multiplicity elevates carrying capacity in stabilized, fair-grazing neural ecologies with richer within-life plasticity. Third, our findings yield a direct, testable prediction for multi-agent reinforcement learning and swarm robotics: populations of distinct, smooth, deterministic policies should outperform both homogeneous policies and noisy homogeneous policies whenever embodied agents face spatial scramble competition.
+
+\section{Conclusion}
+In a homogeneous-resource embodied foraging ecology with exact energy accounting, behavioral diversity nearly doubles equilibrium carrying capacity relative to the best monomorphic genotype ($1.99\times$) and nearly triples it relative to a frozen clone ($2.81\times$) under fair mechanics, with transgressive overyielding holding across all six tested sensory, renewal, and spatial regimes ($1.66\times\text{--}4.74\times$ vs.\ clone; $1.28\times\text{--}3.01\times$ vs.\ best monomorphic). Causal controls rule out metabolism, slot-order artifacts, and ongoing adaptive tracking, isolating the mechanism as \emph{standing phenotypic multiplicity}: the number of distinct smooth foraging trajectories ($K_{\mathrm{eff}}$) that de-synchronize competing agents without degrading individual chemotaxis---strictly outperforming even the optimal interior peak of per-step motor stochasticity ($\sigma_{\mathrm{step}}=10$). While NFDS maintains discrete polymorphism up to a heritable drift ceiling of $\approx 7$ genotypes, ongoing mutation or developmental randomization breaks that ceiling to unlock the full carrying-capacity gain.
+
+\section*{Code and Data Availability}
+\begin{sloppypar}
+All simulation code (\texttt{src/foraging\_v02/}), the standalone JAX experiment runner (\texttt{scripts/\allowbreak run\_experiments.py}), unit tests (\texttt{tests/\allowbreak test\_controls.py}), compact verified summary datasets (\texttt{data/*.json}), the CPU figure-reproduction script (\texttt{scripts/\allowbreak generate\_figures.py}, regenerating all publication figures in $\sim 3\text{ s}$), and this manuscript source are publicly available at \url{https://github.com/cmastrangelo/phenotypic-multiplicity-foraging}.
+\end{sloppypar}
+
+\begin{thebibliography}{99}
+
+\bibitem{tilman1982}
+Tilman, D. (1982). \emph{Resource Competition and Community Structure}. Princeton University Press.
+
+\bibitem{loreau2001}
+Loreau, M., \& Hector, A. (2001). Partitioning selection and complementarity in biodiversity experiments. \emph{Nature}, 412(6842), 72--76.
+
+\bibitem{reusch2005}
+Reusch, T. B. H., Ehlers, A., H{\"a}mmerli, A., \& Worm, B. (2005). Ecosystem recovery after climatic extremes enhanced by genotypic diversity. \emph{Proceedings of the National Academy of Sciences}, 102(8), 2826--2831.
+
+\bibitem{mattila2007}
+Mattila, H. R., \& Seeley, T. D. (2007). Genetic diversity in honey bee colonies enhances productivity and fitness. \emph{Science}, 317(5836), 362--364.
+
+\bibitem{hughes2008}
+Hughes, A. R., Inouye, B. D., Johnson, M. T. J., Underwood, N., \& Vellend, M. (2008). Ecological consequences of genetic diversity. \emph{Ecology Letters}, 11(6), 609--623.
+
+\bibitem{agashe2009}
+Agashe, D. (2009). The stabilizing effect of intraspecific genetic variation on population dynamics in novel and ancestral habitats. \emph{The American Naturalist}, 174(2), 255--267.
+
+\bibitem{crawford2010}
+Crawford, K. M., \& Whitney, K. D. (2010). Population genetic diversity influences colonization success. \emph{Molecular Ecology}, 19(6), 1253--1263.
+
+\bibitem{bolnick2011}
+Bolnick, D. I., Amarasekare, P., Ara{\'u}jo, M. S., B{\"u}rger, R., Levine, J. M., Novak, M., Rudolf, V. H. W., Schreiber, S. J., Urban, M. C., \& Vasseur, D. A. (2011). Why intraspecific trait variation matters in community ecology. \emph{Trends in Ecology \& Evolution}, 26(4), 183--192.
+
+\bibitem{forsman2016}
+Forsman, A., \& Wennersten, L. (2016). Inter-individual variation promotes ecological success of populations and species: evidence from experimental and comparative studies. \emph{Ecography}, 39(7), 630--648.
+
+\bibitem{charnov1976}
+Charnov, E. L. (1976). Optimal foraging, the marginal value theorem. \emph{Theoretical Population Biology}, 9(2), 129--136.
+
+\bibitem{stephens1986}
+Stephens, D. W., \& Krebs, J. R. (1986). \emph{Foraging Theory}. Princeton University Press.
+
+\bibitem{giraldeau2000}
+Giraldeau, L.-A., \& Caraco, T. (2000). \emph{Social Foraging Theory}. Princeton University Press.
+
+\bibitem{chapman2018}
+Chapman, E. J., \& Byron, C. J. (2018). The flexible application of carrying capacity in ecology. \emph{Global Ecology and Conservation}, 13, e00365.
+
+\bibitem{gurarie2022}
+Gurarie, E., Bracis, C., Brilliantova, A., Kojola, I., Suutarinen, J., Ovaskainen, O., Potluri, S., \& Fagan, W. F. (2022). Spatial memory drives foraging strategies of wolves, but in highly individual ways. \emph{Frontiers in Ecology and Evolution}, 10, 768478.
+
+\bibitem{wolfe2026}
+Wolfe, J. P., \& Plotkin, J. B. (2026). Competitive exploration in structured environments. \emph{arXiv preprint arXiv:2610.34643}.
+
+\bibitem{shiraishi2018}
+Shiraishi, M., Takeuchi, R., Nakagawa, H., Tao, T., Nishimura, S. I., Awazu, A., \& Nishimori, H. (2018). Diverse stochasticity leads a colony of ants to optimal foraging. \emph{arXiv preprint arXiv:1805.05598}.
+
+\bibitem{mallikarjun2022}
+Mallikarjun, R., \& Pal, A. (2022). Chiral run-and-tumble walker: transport and optimizing search. \emph{arXiv preprint arXiv:2209.05912}.
+
+\bibitem{hamon2023}
+Hamon, G., Nisioti, E., \& Moulin-Frier, C. (2023). Eco-evolutionary dynamics of non-episodic neuroevolution in large multi-agent environments. \emph{arXiv preprint arXiv:2302.09334}.
+
+\bibitem{calvo2024}
+Calvo-Monge, J., Espinoza, B., \& Sanchez, F. (2024). Interplay between foraging choices and population growth dynamics. \emph{arXiv preprint arXiv:2408.02552}.
+
+\bibitem{marris2024}
+Marris, D., Fern{\'a}ndez-L{\'o}pez, P., Bartumeus, F., \& Giuggioli, L. (2024). Collective foraging and behavioural syndromes in ants: First-passage statistics with heterogeneous walkers on a honeycomb lattice. \emph{arXiv preprint arXiv:2411.03290}.
+
+\bibitem{bhandari2026}
+Bhandari, S., Szorkovszky, A., Yazidi, A., \& Lind, P. G. (2026). Evolutionary foraging in grids: Intermittent search dynamics emerge in finite, depletable landscapes. \emph{arXiv preprint arXiv:2609.39239}.
+
+\end{thebibliography}
+
+\end{document}
