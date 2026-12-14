@@ -224,5 +224,20 @@ class Paper1V02RevisionTest(unittest.TestCase):
         self.assertEqual(json.loads(encoded), {"a": None, "b": [None, 1.5, 3]})
 
 
+    def test_revision_data_files_present(self):
+        data_dir = Path(R.__file__).resolve().parents[1] / "data"
+        expected = [
+            "fair_core_and_nfds.json",
+            "fair_dose_sweep.json",
+            "fair_richness_and_horizon.json",
+            "fair_iid_noise_and_limits.json",
+            "fair_correlated_noise.json",
+            "fair_ou_bracket.json",
+            "fair_monomorphic_opt.json",
+        ]
+        for fn in expected:
+            self.assertTrue((data_dir / fn).is_file(), f"Missing revision dataset: {fn}")
+
+
 if __name__ == "__main__":
     unittest.main()

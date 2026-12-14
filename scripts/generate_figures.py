@@ -132,8 +132,8 @@ def make_fig_system() -> None:
     ax2.axis("off")
     ax2.set_title("B. Scramble interference vs. coherent de-synchronization", fontsize=9, loc="left")
 
-    ax2.add_patch(mpatches.FancyBboxPatch((0.2, 2.95), 9.6, 2.15, boxstyle="round,pad=0.12", facecolor="#fff7f4", edgecolor="#f2c4b3", lw=0.9))
-    ax2.text(0.5, 4.78, "Frozen clones ($b=0$): 27.5% contested bites, $N=77.2$", fontsize=7.7, fontweight="bold", color=ORANGE)
+    ax2.add_patch(mpatches.FancyBboxPatch((0.15, 2.95), 9.7, 2.15, boxstyle="round,pad=0.12", facecolor="#fff7f4", edgecolor="#f2c4b3", lw=0.9))
+    ax2.text(0.42, 4.78, "Frozen clones ($b=0$): 27.5% contested, $N=77.2$", fontsize=7.2, fontweight="bold", color=ORANGE)
     ax2.scatter([8.7], [3.95], color=TEAL, s=60, zorder=5)
     for y0 in (3.25, 3.95, 4.45):
         t = np.linspace(0, 1, 40)
@@ -142,8 +142,8 @@ def make_fig_system() -> None:
         ax2.plot(xs, ys, color=ORANGE, lw=1.35, alpha=0.85)
         ax2.scatter([0.8], [y0], color=ORANGE, s=18)
 
-    ax2.add_patch(mpatches.FancyBboxPatch((0.2, 0.25), 9.6, 2.35, boxstyle="round,pad=0.12", facecolor="#f4f8ff", edgecolor="#b8d0f2", lw=0.9))
-    ax2.text(0.5, 2.28, "Phenotypically diverse (fair V0.2): 15.7% contested, $N=217.2$", fontsize=7.7, fontweight="bold", color=BLUE)
+    ax2.add_patch(mpatches.FancyBboxPatch((0.15, 0.25), 9.7, 2.35, boxstyle="round,pad=0.12", facecolor="#f4f8ff", edgecolor="#b8d0f2", lw=0.9))
+    ax2.text(0.42, 2.28, "Diverse population (fair V0.2): 15.7% contested, $N=217.2$", fontsize=7.1, fontweight="bold", color=BLUE)
     for fx2, fy2 in [(5.5, 1.9), (8.7, 1.35), (6.8, 0.68)]:
         ax2.scatter([fx2], [fy2], color=TEAL, s=48, zorder=5)
     for (y0, bend, col) in [(1.7, 0.48, BLUE), (1.2, -0.05, TEAL), (0.7, -0.45, PURPLE)]:
@@ -172,7 +172,7 @@ def make_fig_dose(data: dict[str, dict[str, Any]]) -> None:
     # Panel A: Carrying capacity vs sigma_mut (fair V0.2)
     ax1.errorbar(sigmas, ns, yerr=n_err, color=BLUE, marker="o", ms=5.5, lw=1.8, capsize=3)
     ax1.axhline(data["opt"]["conditions"]["baseline_opt_mono"]["n_tail"]["mean"], color=GRAY, ls="--", lw=1.0,
-                label="4-gene opt.\ mono ($N=146.7$)")
+                label="4-gene opt. mono ($N=146.7$)")
     ax1.annotate("92% of gain\nat $\\sigma_{\\mathrm{mut}}=0.02$", xy=(0.02, ns[1]), xytext=(0.06, 178),
                  fontsize=7.5, color=INK, arrowprops=dict(arrowstyle="->", color=INK2, lw=0.8))
     ax1.set_xlabel("Mutation scale $\\sigma_{\\mathrm{mut}}$ (fair V0.2, 8 seeds)")
@@ -197,7 +197,7 @@ def make_fig_dose(data: dict[str, dict[str, Any]]) -> None:
     ax2_r.set_ylim(0, 260)
     ax2.grid(axis="y", color=GRID, lw=0.6)
     lines = l1 + l2 + l3
-    ax2.legend(lines, [l.get_label() for l in lines], frameon=False, fontsize=7.1, loc="center right")
+    ax2.legend(lines, [l.get_label() for l in lines], frameon=True, facecolor="white", framealpha=0.92, edgecolor=GRID, fontsize=6.9, loc="center right")
 
     fig.tight_layout(w_pad=1.5)
     save(fig, "fig_dose")
