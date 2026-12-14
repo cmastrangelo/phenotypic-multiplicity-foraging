@@ -52,6 +52,7 @@ def load_all() -> dict[str, dict[str, Any]]:
         "rich": "fair_richness_and_horizon.json",
         "iid": "fair_iid_noise_and_limits.json",
         "corr": "fair_correlated_noise.json",
+        "bracket": "fair_ou_bracket.json",
         "opt": "fair_monomorphic_opt.json",
         "gen": "generality.json",
     }
@@ -404,6 +405,7 @@ def make_fig_noise_vs_scramble(data: dict[str, dict[str, Any]]) -> None:
     rich = data["rich"]["conditions"]
     iid = data["iid"]["conditions"]
     corr = data["corr"]["conditions"]
+    br = data["bracket"]["conditions"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.15))
 
@@ -473,28 +475,35 @@ def make_fig_noise_vs_scramble(data: dict[str, dict[str, Any]]) -> None:
     ax1.grid(color=GRID, lw=0.6)
     ax1.legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor=GRID, fontsize=6.3, loc="lower right")
 
-    # Panel B: Inverted-U in correlation timescale tau_c (log-like categorical axis: 0, 5, 25, 100, 500, inf)
-    tau_labels = ["0\n(i.i.d.)", "5", "25", "100", "500", "$\\infty$\n(lifetime)"]
+    # Panel B: Complete 10-point bracketed inverted-U in correlation timescale tau_c
+    tau_labels = ["0\n(i.i.d.)", "1", "2", "3", "5", "10", "25", "100", "500", "$\\infty$"]
     xs = np.arange(len(tau_labels))
 
-    # sigma = 2.5 (has tau=0 from iid 2.5, 5, 25, 100, 500)
-    y_25 = [
-        iid["frozen_step_noise_2p5"]["n_tail"]["mean"],
-        corr["ou_tau_5_sigma_2p5"]["n_tail"]["mean"],
-        corr["ou_tau_25_sigma_2p5"]["n_tail"]["mean"],
-        corr["ou_tau_100_sigma_2p5"]["n_tail"]["mean"],
-        corr["ou_tau_500_sigma_2p5"]["n_tail"]["mean"],
-    ]
-    # sigma = 4.5 (use iid 5.0 as tau=0 reference marker + 5, 25, 100, 500, inf)
+    # sigma = 4.5 (full 10-point curve: tau=0 from iid 5.0, then 1,2,3,5,10,25,100,500,inf)
     y_45 = [
         iid["frozen_step_noise_5p0"]["n_tail"]["mean"],
+        br["ou_tau_1_sigma_4p5"]["n_tail"]["mean"],
+        br["ou_tau_2_sigma_4p5"]["n_tail"]["mean"],
+        br["ou_tau_3_sigma_4p5"]["n_tail"]["mean"],
         corr["ou_tau_5_sigma_4p5"]["n_tail"]["mean"],
+        br["ou_tau_10_sigma_4p5"]["n_tail"]["mean"],
         corr["ou_tau_25_sigma_4p5"]["n_tail"]["mean"],
         corr["ou_tau_100_sigma_4p5"]["n_tail"]["mean"],
         corr["ou_tau_500_sigma_4p5"]["n_tail"]["mean"],
         corr["ou_tau_inf_sigma_4p5"]["n_tail"]["mean"],
     ]
-    # sigma = 10.0 (has tau=0 from iid 10.0, 5, 25, 100, 500)
+    # sigma = 2.5 at tau in {0, 2, 5, 25, 100, 500}
+    x_25 = [0, 2, 4, 6, 7, 8]
+    y_25 = [
+        iid["frozen_step_noise_2p5"]["n_tail"]["mean"],
+        br["ou_tau_2_sigma_2p5"]["n_tail"]["mean"],
+        corr["ou_tau_5_sigma_2p5"]["n_tail"]["mean"],
+        corr["ou_tau_25_sigma_2p5"]["n_tail"]["mean"],
+        corr["ou_tau_100_sigma_2p5"]["n_tail"]["mean"],
+        corr["ou_tau_500_sigma_2p5"]["n_tail"]["mean"],
+    ]
+    # sigma = 10.0 at tau in {0, 5, 25, 100, 500}
+    x_10 = [0, 4, 6, 7, 8]
     y_10 = [
         iid["frozen_step_noise_10p0"]["n_tail"]["mean"],
         corr["ou_tau_5_sigma_10p0"]["n_tail"]["mean"],
@@ -503,21 +512,24 @@ def make_fig_noise_vs_scramble(data: dict[str, dict[str, Any]]) -> None:
         corr["ou_tau_500_sigma_10p0"]["n_tail"]["mean"],
     ]
 
-    ax2.plot(xs, y_45, color=RED, marker="o", ms=5.5, lw=1.9, label="OU $\\sigma_{\\mathrm{ou}}=4.5$ ($\\tau=0$: $\\sigma=5$)")
-    ax2.plot(xs[:5], y_25, color=TEAL, marker="s", ms=4.8, lw=1.5, ls="--", label="OU $\\sigma_{\\mathrm{ou}}=2.5$")
-    ax2.plot(xs[:5], y_10, color=PURPLE, marker="^", ms=4.8, lw=1.4, ls=":", label="OU $\\sigma_{\\mathrm{ou}}=10.0$")
+    ax2.axvline(4, color=RED, ls=":", lw=0.9, alpha=0.55)
+    ax2.plot(xs, y_45, color=RED, marker="o", ms=5.0, lw=1.9, label="OU $\\sigma_{\\mathrm{ou}}=4.5$ ($\\tau=0$: $\\sigma=5$)")
+    ax2.plot(x_25, y_25, color=TEAL, marker="s", ms=4.5, lw=1.5, ls="--", label="OU $\\sigma_{\\mathrm{ou}}=2.5$")
+    ax2.plot(x_10, y_10, color=PURPLE, marker="^", ms=4.5, lw=1.4, ls=":", label="OU $\\sigma_{\\mathrm{ou}}=10.0$")
 
     ax2.axhline(rich["frozen_dev_pool"]["n_tail"]["mean"], color=BLUE, ls="--", lw=1.1, label="Dev. full pool ($N=218.1$)")
     ax2.axhline(core["mutating"]["n_tail"]["mean"], color=INK2, ls=":", lw=1.0, label="Mutating ($N=217.2$)")
+    ax2.annotate("Peak $\\tau_c=5\\approx\\sigma_{\\mathrm{smell}}/v$\n($227.91\\pm 0.14$)", xy=(4, y_45[4]), xytext=(5.3, 229.0),
+                 fontsize=6.6, color=RED, fontweight="bold", arrowprops=dict(arrowstyle="->", color=RED, lw=0.75))
 
     ax2.set_xticks(xs)
-    ax2.set_xticklabels(tau_labels, fontsize=7.6)
+    ax2.set_xticklabels(tau_labels, fontsize=7.2)
     ax2.set_xlabel("Noise correlation time $\\tau_c$ (steps)")
     ax2.set_ylabel("Equilibrium carrying capacity $N$")
-    ax2.set_title("B. Inverted-U in temporal correlation $\\tau_c$", fontsize=9, loc="left")
-    ax2.set_ylim(174, 234)
+    ax2.set_title("B. Bracketed inverted-U in correlation time $\\tau_c$", fontsize=8.9, loc="left")
+    ax2.set_ylim(174, 236)
     ax2.grid(axis="y", color=GRID, lw=0.6)
-    ax2.legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor=GRID, fontsize=6.4, loc="lower right")
+    ax2.legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor=GRID, fontsize=6.2, loc="lower right")
 
     fig.tight_layout(w_pad=1.4)
     save(fig, "fig_noise_vs_scramble")
